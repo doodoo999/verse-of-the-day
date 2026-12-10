@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verse of the Day</title>
+<style>
+:root{--bg:#f3f6f8;--ink:#14263a;--muted:#4d6073;--card:#ffffff;--line:#d3dde5;--accent:#1f5f8b;--onaccent:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a26;--ink:#eaf1f7;--muted:#9fb1c2;--card:#17263a;--line:#2a3d52;--accent:#6bb3e0;--onaccent:#0f1a26}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+main{width:100%;max-width:30rem}
+.date{color:var(--muted);font-family:system-ui,sans-serif;font-size:.95rem;margin:0 0 .75rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 24px}
+h1{font-size:2.1rem;line-height:1.15;margin:0 0 .75rem;font-weight:700}
+.theme{font-size:1.15rem;margin:0 0 1.5rem;color:var(--muted)}
+a.btn{display:block;text-align:center;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600;font-size:1.05rem;padding:14px 16px;border-radius:10px;margin-top:12px}
+a.primary{background:var(--accent);color:var(--onaccent)}
+a.second{border:1px solid var(--accent);color:var(--accent)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ask{font-family:system-ui,sans-serif;font-size:.95rem;color:var(--muted);margin:1.75rem 0 0;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<p class="date" id="date"></p>
+<div class="card">
+<h1 id="ref"></h1>
+<p class="theme" id="theme"></p>
+<a class="btn primary" id="read" href="#">Read today’s verse</a>
+<a class="btn second" href="https://www.churchofjesuschrist.org/comeuntochrist/ps/meet-with-missionaries?lang=eng">Talk with missionaries</a>
+</div>
+<p class="ask">What does this mean to you?</p>
+</main>
+<script>
+// [reference, "volume/book/chapter", "verse ids", short theme in plain words]
+var V=[
+["Moroni 10:4–5","bofm/moro/10","p4-p5","How to ask God if it is true."],
+["James 1:5","nt/jas/1","p5","Ask God when you need wisdom."],
+["Matthew 7:7–8","nt/matt/7","p7-p8","Ask, look, and knock."],
+["John 3:16","nt/john/3","p16","How much God loves the world."],
+["Matthew 11:28–30","nt/matt/11","p28-p30","Rest for anyone who feels worn out."],
+["Proverbs 3:5–6","ot/prov/3","p5-p6","Trusting God when the path is unclear."],
+["Psalm 23:1–4","ot/ps/23","p1-p4","You are not alone in hard times."],
+["Isaiah 41:10","ot/isa/41","p10","Do not be afraid."],
+["Philippians 4:6–7","nt/philip/4","p6-p7","Peace instead of worry."],
+["John 14:27","nt/john/14","p27","Peace the world cannot give."],
+["Alma 37:37","bofm/alma/37","p37","Talk to God every day."],
+["2 Nephi 2:25","bofm/2-ne/2","p25","Life is meant to bring joy."],
+["Romans 8:38–39","nt/rom/8","p38-p39","Nothing can separate you from God’s love."],
+["Joshua 1:9","ot/josh/1","p9","Be strong and courageous."],
+["Jeremiah 29:11","ot/jer/29","p11","God has a hopeful plan for you."],
+["Revelation 3:20","nt/rev/3","p20","Christ knocks and waits to be invited in."],
+["John 13:34–35","nt/john/13","p34-p35","Love one another."],
+["1 Peter 5:7","nt/1-pet/5","p7","Give your worries to God."],
+["Ether 12:27","bofm/ether/12","p27","Weakness can become strength."],
+["Helaman 5:12","bofm/hel/5","p12","A foundation that holds in storms."],
+["Doctrine and Covenants 6:36","dc-testament/dc/6","p36","Look to Christ in every thought."],
+["Doctrine and Covenants 19:23","dc-testament/dc/19","p23","Learn from Christ and find peace."],
+["Hebrews 11:1","nt/heb/11","p1","What faith is."],
+["Galatians 5:22–23","nt/gal/5","p22-p23","What a good life grows."],
+["Psalm 46:10","ot/ps/46","p10","Be still."],
+["Ecclesiastes 3:1","ot/eccl/3","p1","There is a time for everything."],
+["1 John 4:7–8","nt/1-jn/4","p7-p8","God is love."],
+["Moses 1:39","pgp/moses/1","p39","God’s work and glory."],
+["Isaiah 40:31","ot/isa/40","p31","New strength for the tired."],
+["Matthew 5:14–16","nt/matt/5","p14-p16","Let your light shine."],
+["Mosiah 2:17","bofm/mosiah/2","p17","Serving others is serving God."],
+["1 Nephi 11:17","bofm/1-ne/11","p17","God knows and loves His children."],
+["Amos 3:7","ot/amos/3","p7","God speaks through prophets."],
+["Ephesians 4:11–14","nt/eph/4","p11-p14","Apostles and prophets guide Christ’s church."],
+["Amos 8:11–12","ot/amos/8","p11-p12","A hunger to hear God’s word."],
+["Acts 3:19–21","nt/acts/3","p19-p21","A promise that truth would be restored."],
+["Ezekiel 37:16–17","ot/ezek/37","p16-p17","Two records of God’s word, joined as one."],
+["2 Nephi 29:8","bofm/2-ne/29","p8","The Bible and the Book of Mormon, side by side."],
+["John 10:16","nt/john/10","p16","Christ has other sheep."],
+["3 Nephi 15:21","bofm/3-ne/15","p21","Christ visits other people too."],
+["Malachi 4:5–6","ot/mal/4","p5-p6","Hearts turned toward family."],
+["John 3:5","nt/john/3","p5","Baptism and a new beginning."],
+["Mosiah 18:8–10","bofm/mosiah/18","p8-p10","Promises made at baptism."]
+];
+var now=new Date();
+var days=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+var q=new URLSearchParams(location.search).get("day"); // ?day=3 to test a specific verse
+if(q!==null&&!isNaN(+q))days=+q;
+var v=V[((days%V.length)+V.length)%V.length];
+var first=v[2].split("-")[0];
+document.getElementById("ref").textContent=v[0];
+document.getElementById("theme").textContent=v[3];
+document.getElementById("date").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+document.getElementById("read").href="https://www.churchofjesuschrist.org/study/scriptures/"+v[1]+"?lang=eng&id="+v[2]+"#"+first;
+</script>
+</body>
+</html>
